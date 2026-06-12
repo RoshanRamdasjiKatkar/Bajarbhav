@@ -1,8 +1,8 @@
 package Personal;
 
 import org.apache.poi.ss.usermodel.*;
-import org.apache.poi.ss.util.CellRangeAddress;
-import org.apache.poi.xssf.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -11,146 +11,396 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.support.ui.Select;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
+import java.util.*;
 
 public class Bajar {
+
     public static void main(String[] args) {
-        // Define the commodities you want to loop through
-        String[] commodities = {"हरभरा","सोयाबिन", "मका", "तूर", "उडीद", "कांदा", "गहू", "ज्वारी", "मूग"};
-//        
+
+        String[] commodities = {
+                "हरभरा",
+                "सोयाबिन",
+                "मका",
+                "तूर",
+                "उडीद",
+                "कांदा",
+                "गहू",
+                "ज्वारी",
+                "मूग"
+        };
 
         WebDriver driver = new ChromeDriver();
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
-        driver.manage().window().maximize();
-        driver.manage().deleteAllCookies();
-        driver.get("https://www.msamb.com/");
 
-        WebElement language = driver.findElement(By.xpath("//select[@id='language']"));
-        Select s = new Select(language);
-        s.selectByVisibleText("मराठी");
+        try {
 
-        WebElement bajarbhav = driver.findElement(By.xpath("//a[@title='आवक व बाजारभाव बाबत माहिती']"));
-        JavascriptExecutor js = (JavascriptExecutor) driver;
-        js.executeScript("arguments[0].scrollIntoView();", bajarbhav);
-        bajarbhav.click();
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
+            driver.manage().window().maximize();
+            driver.manage().deleteAllCookies();
 
-        // Create a new workbook for Excel
-        XSSFWorkbook workbook = new XSSFWorkbook();
+            driver.get("https://www.msamb.com/");
 
-        // Loop through the commodities to create individual sheets
-        for (String commodity : commodities) {
-            WebElement commodityDrp = driver.findElement(By.xpath("//select[@id='drpCommodities']"));
-            Select sDrp = new Select(commodityDrp);
-            sDrp.selectByVisibleText(commodity);
+            WebElement language = driver.findElement(By.id("language"));
+            Select languageSelect = new Select(language);
+            languageSelect.selectByVisibleText("मराठी");
 
-            LocalDate currentDate = LocalDate.now();
-            LocalDate previousDate = currentDate.minusDays(1);
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
-            String formattedPreviousDate = previousDate.format(formatter);
+            WebElement bajarbhav = driver.findElement(
+                    By.xpath("//a[@title='आवक व बाजारभाव बाबत माहिती']")
+            );
 
-            // Get all rows of the table for the selected commodity
-            List<WebElement> rows = driver.findElements(By.xpath("//*[@id=\"tblCommodity\"]//tr//td[contains(text(), '"
-                    + formattedPreviousDate + "')]/ancestor::tr/preceding-sibling::tr"));
+            JavascriptExecutor js = (JavascriptExecutor) driver;
+            js.executeScript("arguments[0].scrollIntoView();", bajarbhav);
+            bajarbhav.click();
 
-            // Create a new sheet for each commodity
-            XSSFSheet sheet = workbook.createSheet(commodity);
+            File excelFile = new File("webtable_data.xlsx");
 
-            // Styles
-            CellStyle boldGreenStyle = workbook.createCellStyle();
-            Font boldFont = workbook.createFont();
-            boldFont.setFontName("Calibri");
-            boldFont.setFontHeightInPoints((short) 12);
-            boldFont.setBold(true);
-            boldGreenStyle.setFont(boldFont);
-            boldGreenStyle.setAlignment(HorizontalAlignment.CENTER);
-            boldGreenStyle.setVerticalAlignment(VerticalAlignment.CENTER);
-            boldGreenStyle.setFillForegroundColor(IndexedColors.LIGHT_GREEN.getIndex());
-            boldGreenStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            boldGreenStyle.setBorderTop(BorderStyle.THIN);
-            boldGreenStyle.setBorderBottom(BorderStyle.THIN);
-            boldGreenStyle.setBorderLeft(BorderStyle.THIN);
-            boldGreenStyle.setBorderRight(BorderStyle.THIN);
+            XSSFWorkbook workbook;
 
-            CellStyle yellowHeaderStyle = workbook.createCellStyle();
+            if (excelFile.exists()) {
+                FileInputStream fis = new FileInputStream(excelFile);
+                workbook = new XSSFWorkbook(fis);
+                fis.close();
+            } else {
+                workbook = new XSSFWorkbook();
+            }
+
+            // Header Style
+            CellStyle headerStyle = workbook.createCellStyle();
+
             Font headerFont = workbook.createFont();
-            headerFont.setFontName("Calibri");
-            headerFont.setFontHeightInPoints((short) 12);
             headerFont.setBold(true);
-            yellowHeaderStyle.setFont(headerFont);
-            yellowHeaderStyle.setFillForegroundColor(IndexedColors.YELLOW.getIndex());
-            yellowHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
-            yellowHeaderStyle.setBorderTop(BorderStyle.THIN);
-            yellowHeaderStyle.setBorderBottom(BorderStyle.THIN);
-            yellowHeaderStyle.setBorderLeft(BorderStyle.THIN);
-            yellowHeaderStyle.setBorderRight(BorderStyle.THIN);
+            headerFont.setFontHeightInPoints((short) 12);
 
+            headerStyle.setFont(headerFont);
+            headerStyle.setFillForegroundColor(
+                    IndexedColors.YELLOW.getIndex());
+            headerStyle.setFillPattern(
+                    FillPatternType.SOLID_FOREGROUND);
+
+            headerStyle.setBorderTop(BorderStyle.THIN);
+            headerStyle.setBorderBottom(BorderStyle.THIN);
+            headerStyle.setBorderLeft(BorderStyle.THIN);
+            headerStyle.setBorderRight(BorderStyle.THIN);
+
+            // Data Style
             CellStyle normalStyle = workbook.createCellStyle();
-            Font normalFont = workbook.createFont();
-            normalFont.setFontName("Calibri");
-            normalFont.setFontHeightInPoints((short) 12);
-            normalStyle.setFont(normalFont);
+
             normalStyle.setBorderTop(BorderStyle.THIN);
             normalStyle.setBorderBottom(BorderStyle.THIN);
             normalStyle.setBorderLeft(BorderStyle.THIN);
             normalStyle.setBorderRight(BorderStyle.THIN);
 
-            // Merge the first row cells
-            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 6));
-            XSSFRow row0 = sheet.createRow(0);
-            row0.setHeightInPoints(25);
-            Cell headerCell = row0.createCell(0);
-            DateTimeFormatter formatter1 = DateTimeFormatter.ofPattern("dd-MM-yyyy"); // Adjusted date format
-            String formattedDate = currentDate.format(formatter1);
-            headerCell.setCellValue(formattedDate + " आजचे " + commodity + " बाजारभाव");
-            headerCell.setCellStyle(boldGreenStyle);
+            String currentDate =
+                    LocalDate.now()
+                            .format(DateTimeFormatter.ofPattern("dd-MM-yyyy"));
 
-            // Create the header row
-            XSSFRow row1 = sheet.createRow(1);
-            row1.setHeightInPoints(20);
-            String[] headers = {"बाजार समिती", "जात/प्रत", "परिमाण", "आवक", "कमीत कमी दर", "जास्तीत जास्त दर", "सर्वसाधारण दर"};
-            for (int i = 0; i < headers.length; i++) {
-                Cell cell = row1.createCell(i);
-                cell.setCellValue(headers[i]);
-                cell.setCellStyle(yellowHeaderStyle);
+            for (String commodity : commodities) {
+
+                System.out.println("Processing : " + commodity);
+
+                WebElement commodityDrp =
+                        driver.findElement(By.id("drpCommodities"));
+
+                Select commoditySelect =
+                        new Select(commodityDrp);
+
+                commoditySelect.selectByVisibleText(commodity);
+
+                Thread.sleep(3000);
+
+                LocalDate previousDate =
+                        LocalDate.now().minusDays(1);
+
+                String formattedPreviousDate =
+                        previousDate.format(
+                                DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+
+                List<WebElement> rows =
+                        driver.findElements(
+                                By.xpath(
+                                        "//*[@id='tblCommodity']//tr//td[contains(text(),'"
+                                                + formattedPreviousDate
+                                                + "')]/ancestor::tr/preceding-sibling::tr"
+                                ));
+
+                XSSFSheet sheet =
+                        workbook.getSheet(commodity);
+
+                if (sheet == null) {
+                    sheet = workbook.createSheet(commodity);
+                }
+
+                // Create Header
+                if (sheet.getPhysicalNumberOfRows() == 0) {
+
+                    Row headerRow =
+                            sheet.createRow(0);
+
+                    String[] headers = {
+                            "Date",
+                            "बाजार समिती",
+                            "जात/प्रत",
+                            "परिमाण",
+                            "आवक",
+                            "कमीत कमी दर",
+                            "जास्तीत जास्त दर",
+                            "सर्वसाधारण दर"
+                    };
+
+                    for (int i = 0;
+                         i < headers.length;
+                         i++) {
+
+                        Cell cell =
+                                headerRow.createCell(i);
+
+                        cell.setCellValue(headers[i]);
+                        cell.setCellStyle(headerStyle);
+
+                        sheet.setColumnWidth(i, 7000);
+                    }
+                }
+
+                // Existing records
+                Set<String> existingRecords =
+                        new HashSet<>();
+
+                for (int r = 1;
+                     r <= sheet.getLastRowNum();
+                     r++) {
+
+                    Row row = sheet.getRow(r);
+
+                    if (row == null)
+                        continue;
+
+                    Cell dateCell =
+                            row.getCell(0);
+
+                    Cell marketCell =
+                            row.getCell(1);
+
+                    if (dateCell != null &&
+                            marketCell != null) {
+
+                        String key =
+                                dateCell.toString().trim()
+                                        + "_"
+                                        + marketCell.toString().trim();
+
+                        existingRecords.add(key);
+                    }
+                }
+
+                int nextRowNum =
+                        sheet.getLastRowNum() + 1;
+
+                for (int rowIndex = 2;
+                     rowIndex < rows.size();
+                     rowIndex++) {
+
+                    WebElement webRow =
+                            rows.get(rowIndex);
+
+                    List<WebElement> columns =
+                            webRow.findElements(By.tagName("td"));
+
+                    if (columns.isEmpty()) {
+                        continue;
+                    }
+
+                    String marketCommittee =
+                            columns.get(0)
+                                    .getText()
+                                    .trim();
+
+                    String uniqueKey =
+                            currentDate + "_"
+                                    + marketCommittee;
+
+                    if (existingRecords.contains(uniqueKey)) {
+                        continue;
+                    }
+
+                    Row excelRow =
+                            sheet.createRow(nextRowNum++);
+
+                    Cell dateCell =
+                            excelRow.createCell(0);
+
+                    dateCell.setCellValue(currentDate);
+                    dateCell.setCellStyle(normalStyle);
+
+                    for (int col = 0;
+                         col < columns.size();
+                         col++) {
+
+                        Cell excelCell =
+                                excelRow.createCell(col + 1);
+
+                        excelCell.setCellValue(
+                                columns.get(col).getText());
+
+                        excelCell.setCellStyle(normalStyle);
+                    }
+
+                    existingRecords.add(uniqueKey);
+                }
+
+                // Sort by Date and Arrival
+                sortSheetByDateAndArrival(sheet);
+
+                System.out.println(
+                        commodity +
+                                " data updated and sorted successfully.");
             }
 
-            // Populate table rows
-            for (int rowIndex = 2; rowIndex < rows.size(); rowIndex++) {
-                WebElement row = rows.get(rowIndex);
-                List<WebElement> columns = row.findElements(By.tagName("td"));
+            FileOutputStream fos =
+                    new FileOutputStream(excelFile);
 
-                XSSFRow excelRow = sheet.createRow(rowIndex);
-                for (int columnIndex = 0; columnIndex < columns.size(); columnIndex++) {
-                    WebElement cell = columns.get(columnIndex);
-                    String cellData = cell.getText();
+            workbook.write(fos);
 
-                    Cell excelCell = excelRow.createCell(columnIndex);
-                    excelCell.setCellValue(cellData);
-                    excelCell.setCellStyle(normalStyle);
+            fos.close();
+            workbook.close();
+
+            System.out.println(
+                    "Excel updated successfully without duplicates.");
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+        } finally {
+
+            driver.quit();
+        }
+    }
+
+    private static void sortSheetByDateAndArrival(XSSFSheet sheet) {
+
+        if (sheet.getLastRowNum() <= 1) {
+            return;
+        }
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+        Map<LocalDate, List<String[]>> groupedData =
+                new TreeMap<>(Comparator.reverseOrder());
+
+        for (int i = 1;
+             i <= sheet.getLastRowNum();
+             i++) {
+
+            Row row =
+                    sheet.getRow(i);
+
+            if (row == null) {
+                continue;
+            }
+
+            String[] values =
+                    new String[8];
+
+            for (int j = 0;
+                 j < 8;
+                 j++) {
+
+                Cell cell =
+                        row.getCell(j);
+
+                values[j] =
+                        cell == null
+                                ? ""
+                                : cell.toString().trim();
+            }
+
+            try {
+
+                LocalDate date =
+                        LocalDate.parse(
+                                values[0],
+                                formatter);
+
+                groupedData
+                        .computeIfAbsent(
+                                date,
+                                k -> new ArrayList<>())
+                        .add(values);
+
+            } catch (Exception ignored) {
+            }
+        }
+
+        // Delete old rows
+        for (int i = sheet.getLastRowNum();
+             i >= 1;
+             i--) {
+
+            Row row =
+                    sheet.getRow(i);
+
+            if (row != null) {
+                sheet.removeRow(row);
+            }
+        }
+
+        int rowNum = 1;
+
+        // Latest Date First
+        // Highest Arrival First
+        for (Map.Entry<LocalDate,
+                List<String[]>> entry
+                : groupedData.entrySet()) {
+
+            List<String[]> rows =
+                    entry.getValue();
+
+            rows.sort((r1, r2) -> {
+
+                double arrival1 =
+                        parseArrival(r1[4]);
+
+                double arrival2 =
+                        parseArrival(r2[4]);
+
+                return Double.compare(
+                        arrival2,
+                        arrival1);
+            });
+
+            for (String[] rowData : rows) {
+
+                Row newRow =
+                        sheet.createRow(rowNum++);
+
+                for (int col = 0;
+                     col < rowData.length;
+                     col++) {
+
+                    newRow.createCell(col)
+                            .setCellValue(
+                                    rowData[col]);
                 }
             }
-
-            // Adjust column widths for mobile readability
-            for (int i = 0; i < headers.length; i++) {
-                sheet.setColumnWidth(i, 4000); // Set a fixed width for all columns
-            }
         }
+    }
 
-        // Write the data to an Excel file
-        try (FileOutputStream fileOut = new FileOutputStream(new File("webtable_data.xlsx"))) {
-            workbook.write(fileOut);
-            System.out.println("Excel file created successfully!");
-        } catch (IOException e) {
-            e.printStackTrace();
+    private static double parseArrival(String value) {
+
+        try {
+
+            return Double.parseDouble(
+                    value.replace(",", "")
+                            .trim());
+
+        } catch (Exception e) {
+
+            return 0;
         }
-     
-
-        // Close the browser
-        driver.quit();
     }
 }
