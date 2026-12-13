@@ -31,7 +31,8 @@ public class Bajar {
                 "कांदा",
                 "गहू",
                 "ज्वारी",
-                "मूग"
+                "मूग",
+                "कापूस"
         };
 
         WebDriver driver = new ChromeDriver();

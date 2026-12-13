@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>बाजारभाव YouTube स्लाईड प्रेझेंटर</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <!-- SheetJS to read all subsheets from webtable_data.xlsx -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    body {
+      background-color: #0f172a;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    /* Top Control Bar (Hidden in Broadcast Mode) */
+    .control-bar {
+      width: 100%;
+      max-width: 1120px;
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 10px 16px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+
+    body.broadcast-mode .control-bar {
+      display: none;
+    }
+
+    body.broadcast-mode {
+      padding: 0;
+      background: #000;
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: #334155;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover { background: #475569; }
+    .btn-green { background: #059669; border-color: #10b981; }
+    .btn-green:hover { background: #047857; }
+    .btn-pink { background: #be185d; border-color: #ec4899; }
+    .btn-pink:hover { background: #9d174d; }
+
+    .dropdown-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-left: 4px;
+    }
+
+    select.ctrl-select {
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #64748b;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+    }
+
+    select.ctrl-select:focus {
+      border-color: #ec4899;
+    }
+
+    .status-text {
+      font-size: 12px;
+      color: #fde047;
+      font-weight: 700;
+    }
+
+    .status-text.loaded {
+      color: #6ee7b7;
+    }
+
+    /* ==========================================================
+       BROADCAST SLIDE CARD (Larger Fonts + Bottom Arrows + Clean Footer)
+       ========================================================== */
+    .slide-canvas {
+      width: 100%;
+      max-width: 820px;
+      aspect-ratio: 1 / 0.96;
+      background: #f8fafc;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #cbd5e1;
+    }
+
+    body.broadcast-mode .slide-canvas {
+      height: 100vh;
+      max-width: none;
+      width: auto;
+      border: none;
+    }
+
+    /* Curved Dark Purple Header Banner */
+    .purple-header {
+      position: relative;
+      width: 112%;
+      margin-left: -6%;
+      background: linear-gradient(180deg, #351c4d 0%, #4b286b 65%, #5b327d 100%);
+      padding: 24px 42px 38px;
+      text-align: center;
+      border-bottom-left-radius: 50% 42px;
+      border-bottom-right-radius: 50% 42px;
+      box-shadow: 0 8px 0 rgba(75, 40, 107, 0.25);
+      z-index: 2;
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: 52px;
+      font-weight: 900;
+      line-height: 1.2;
+      text-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .header-date-pill {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(255, 255, 255, 0.18);
+      color: #fde047;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 3px 18px;
+      border-radius: 999px;
+    }
+
+    /* Top-Right Magenta Slide Number Badge */
+    .slide-number-badge {
+      position: absolute;
+      top: 0;
+      right: 18px;
+      width: 72px;
+      height: 84px;
+      background: linear-gradient(180deg, #d81b60 0%, #ad1457 100%);
+      color: #ffffff;
+      font-size: 44px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: -3px 4px 10px rgba(0, 0, 0, 0.35);
+      z-index: 10;
+    }
+
+    /* White Body with Larger Magenta Triangle Bullet List */
+    .details-body {
+      flex: 1;
+      padding: 20px 36px 56px 42px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      background: radial-gradient(circle at center, #ffffff 40%, #f1f5f9 100%);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 41px;
+      font-weight: 900;
+      color: #0a0a0a;
+      line-height: 1.24;
+    }
+
+    .triangle-bullet {
+      width: 0;
+      height: 0;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-left: 28px solid #c2185b;
+      flex-shrink: 0;
+      filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.2));
+    }
+
+    .row-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Bottom-Left and Bottom-Right Navigation Arrows */
+    .nav-arrow {
+      position: absolute;
+      bottom: 14px;
+      background: rgba(53, 28, 77, 0.85);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      width: 52px;
+      height: 48px;
+      font-size: 24px;
+      font-weight: 900;
+      cursor: pointer;
+      border-radius: 10px;
+      opacity: 0.75;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      z-index: 20;
+    }
+
+    .nav-arrow:hover {
+      opacity: 1;
+      background: #c2185b;
+      transform: scale(1.06);
+    }
+
+    .nav-prev { left: 16px; }
+    .nav-next { right: 16px; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls: Load Excel -> Select Crop Subsheet -> Select Date -> Select Market -->
+  <div class="control-bar">
+    <div class="controls-group">
+      <label class="btn btn-green" for="excelInput">📂 webtable_data.xlsx निवडा</label>
+      <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" style="display:none" />
+
+      <span class="dropdown-label">पीक (Subsheet):</span>
+      <select id="cropSelect" class="ctrl-select" onchange="onCropChange()">
+        <option value="">-- आधी Excel निवडा --</option>
+      </select>
+
+      <span class="dropdown-label">तारीख (Date):</span>
+      <select id="dateSelect" class="ctrl-select" onchange="onDateChange()">
+        <option value="">-- तारीख --</option>
+      </select>
+
+      <span class="dropdown-label">बाजार समिती:</span>
+      <select id="marketSelect" class="ctrl-select" onchange="onMarketJump()">
+        <option value="">-- बाजार --</option>
+      </select>
+    </div>
+
+    <div class="controls-group">
+      <button class="btn" onclick="prevSlide()">⬅️ मागील</button>
+      <button class="btn" onclick="nextSlide()">पुढील ➡️</button>
+      <button class="btn btn-pink" onclick="toggleBroadcast()">🎥 Full Screen (B)</button>
+    </div>
+
+    <div id="statusMsg" class="status-text">⏳ webtable_data.xlsx तपासत आहे...</div>
+  </div>
+
+  <!-- Broadcast Slide Card -->
+  <div class="slide-canvas" id="slideCanvas">
+    <!-- Top-Right Slide Number -->
+    <div class="slide-number-badge" id="slideNum">1</div>
+
+    <!-- Curved Purple Header -->
+    <div class="purple-header">
+      <div class="header-title" id="headerTitle">
+        पीक बाजारभाव<br>बाजार समिती,
+      </div>
+      <div class="header-date-pill" id="headerDate">तारीख: --</div>
+    </div>
+
+    <!-- Bullet List Rows -->
+    <div class="details-body">
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowMarket">बाजार समिती: --</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowVariety">जात/प्रत: ---</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowUnit">परिमाण: क्विंटल</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowArrival">आवक: --</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowMin">कमीत कमी दर: --</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowMax">जास्तीत जास्त दर: --</span>
+      </div>
+      <div class="detail-row">
+        <span class="triangle-bullet"></span>
+        <span class="row-text" id="rowAvg">सर्वसाधारण दर: --</span>
+      </div>
+    </div>
+
+    <!-- Bottom Left & Bottom Right Slide Arrows -->
+    <button class="nav-arrow nav-prev" onclick="prevSlide()" title="मागील बाजार समिती">◀</button>
+    <button class="nav-arrow nav-next" onclick="nextSlide()" title="पुढील बाजार समिती">▶</button>
+  </div>
+
+  <script>
+    let multiCropData = {};
+    let selectedCrop = "";
+    let selectedDate = "";
+    let filteredRows = [];
+    let currentIndex = 0;
+
+    // Convert Excel serial date numbers (e.g. 46186) or text into DD-MM-YYYY
+    function formatExcelDate(val) {
+      if (typeof val === "number" && val > 20000) {
+        const utcDays = Math.floor(val - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = dateObj.getUTCFullYear();
+        return `${dd}-${mm}-${yyyy}`;
+      }
+      return String(val || "").trim();
+    }
+
+    function cleanNum(val) {
+      if (typeof val === "number") return val;
+      return parseFloat(String(val || "0").replace(/[^0-9.-]/g, "")) || 0;
+    }
+
+    // Parse every subsheet inside the Excel workbook
+    function parseWorkbook(buffer) {
+      const workbook = XLSX.read(new Uint8Array(buffer), { type: "array" });
+      const result = {};
+
+      workbook.SheetNames.forEach(sheetName => {
+        const sheet = workbook.Sheets[sheetName];
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        const rows = [];
+
+        matrix.forEach(r => {
+          if (!r || r.length < 6) return;
+          const d = formatExcelDate(r[0]);
+          const m = String(r[1] || "").trim();
+
+          // Skip header row ("Date", "बाजार समिती", etc.)
+          if (!d || !m || d.toLowerCase().includes("date") || d.includes("तारीख") || m.includes("बाजार")) {
+            return;
+          }
+
+          const minV = cleanNum(r[5]);
+          const maxV = cleanNum(r[6]);
+          const avgV = cleanNum(r[7] !== undefined && r[7] !== "" ? r[7] : r[6]);
+
+          if (minV > 0 || maxV > 0 || avgV > 0) {
+            rows.push({
+              date: d,
+              market: m,
+              variety: String(r[2] || "---").trim() || "---",
+              unit: String(r[3] || "क्विंटल").trim() || "क्विंटल",
+              arrival: cleanNum(r[4]),
+              min: minV,
+              max: maxV,
+              avg: avgV
+            });
+          }
+        });
+
+        if (rows.length > 0) {
+          result[sheetName.trim()] = rows;
+        }
+      });
+
+      return result;
+    }
+
+    function applyLoadedData(parsed, label) {
+      const crops = Object.keys(parsed);
+      const statusEl = document.getElementById("statusMsg");
+
+      if (crops.length > 0) {
+        multiCropData = parsed;
+        selectedCrop = crops[0];
+        statusEl.className = "status-text loaded";
+        statusEl.innerText = `✅ ${label} लोड झाली (${crops.length} पिके: ${crops.join(", ")})`;
+        populateCropDropdown();
+      } else {
+        statusEl.className = "status-text";
+        statusEl.innerText = "⚠️ Excel शीटमध्ये डेटा सापडला नाही.";
+      }
+    }
+
+    // Auto-load webtable_data.xlsx from same directory when served via Live Server / localhost
+    async function autoLoadExcel() {
+      try {
+        const res = await fetch("./webtable_data.xlsx");
+        if (!res.ok) throw new Error("Local file mode");
+        const buf = await res.arrayBuffer();
+        applyLoadedData(parseWorkbook(buf), "webtable_data.xlsx");
+      } catch (e) {
+        document.getElementById("statusMsg").innerText = "👉 वरच्या हिरव्या बटणावर क्लिक करून webtable_data.xlsx निवडा";
+      }
+    }
+
+    // Manual Excel file picker
+    document.getElementById("excelInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => applyLoadedData(parseWorkbook(evt.target.result), file.name);
+      reader.readAsArrayBuffer(file);
+    });
+
+    // Step 1: Populate Crop Dropdown from Excel Subsheets
+    function populateCropDropdown() {
+      const crops = Object.keys(multiCropData);
+      const cropSel = document.getElementById("cropSelect");
+      cropSel.innerHTML = crops.map(c =>
+        `<option value="${c}" ${c === selectedCrop ? "selected" : ""}>${c}</option>`
+      ).join("");
+      onCropChange();
+    }
+
+    // Step 2: Populate Date Dropdown specifically for the selected Crop Subsheet
+    function onCropChange() {
+      selectedCrop = document.getElementById("cropSelect").value;
+      const rows = multiCropData[selectedCrop] || [];
+      const uniqueDates = [...new Set(rows.map(r => r.date))];
+      const dateSel = document.getElementById("dateSelect");
+
+      if (uniqueDates.length === 0) {
+        dateSel.innerHTML = `<option value="">-- तारीख नाही --</option>`;
+        selectedDate = "";
+      } else {
+        dateSel.innerHTML = uniqueDates.map(d => `<option value="${d}">${d}</option>`).join("");
+        selectedDate = uniqueDates[0];
+      }
+      onDateChange();
+    }
+
+    // Step 3: Filter rows by Selected Crop + Selected Date & populate Market Dropdown
+    function onDateChange() {
+      selectedDate = document.getElementById("dateSelect").value;
+      filteredRows = (multiCropData[selectedCrop] || []).filter(r => r.date === selectedDate);
+      currentIndex = 0;
+
+      const marketSel = document.getElementById("marketSelect");
+      if (filteredRows.length === 0) {
+        marketSel.innerHTML = `<option value="">-- बाजार नाही --</option>`;
+        return;
+      }
+
+      marketSel.innerHTML = filteredRows.map((r, idx) =>
+        `<option value="${idx}">${idx + 1}. ${r.market} (${r.variety})</option>`
+      ).join("");
+
+      renderSlide();
+    }
+
+    function onMarketJump() {
+      currentIndex = parseInt(document.getElementById("marketSelect").value, 10) || 0;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (!filteredRows.length) return;
+      currentIndex = (currentIndex - 1 + filteredRows.length) % filteredRows.length;
+      document.getElementById("marketSelect").value = currentIndex;
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (!filteredRows.length) return;
+      currentIndex = (currentIndex + 1) % filteredRows.length;
+      document.getElementById("marketSelect").value = currentIndex;
+      renderSlide();
+    }
+
+    function renderSlide() {
+      if (!filteredRows.length) return;
+      const item = filteredRows[currentIndex];
+
+      document.getElementById("slideNum").innerText = currentIndex + 1;
+      document.getElementById("headerTitle").innerHTML = `${selectedCrop} बाजारभाव<br>${item.market},`;
+      document.getElementById("headerDate").innerText = `तारीख: ${item.date}`;
+
+      document.getElementById("rowMarket").innerText = `बाजार समिती: ${item.market}`;
+      document.getElementById("rowVariety").innerText = `जात/प्रत: ${item.variety}`;
+      document.getElementById("rowUnit").innerText = `परिमाण: ${item.unit}`;
+      document.getElementById("rowArrival").innerText = `आवक: ${item.arrival}`;
+      document.getElementById("rowMin").innerText = `कमीत कमी दर: ${item.min}`;
+      document.getElementById("rowMax").innerText = `जास्तीत जास्त दर: ${item.max}`;
+      document.getElementById("rowAvg").innerText = `सर्वसाधारण दर: ${item.avg}`;
+    }
+
+    function toggleBroadcast() {
+      document.body.classList.toggle("broadcast-mode");
+    }
+
+    // Keyboard shortcuts for YouTube screen recording
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "SELECT") return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+      if (e.key.toLowerCase() === "b") toggleBroadcast();
+      if (e.key === "Escape") document.body.classList.remove("broadcast-mode");
+    });
+
+    autoLoadExcel();
+  </script>
+  </script>
+</body>
+</html>

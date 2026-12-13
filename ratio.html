@@ -1,0 +1,1557 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marathi Update - बाजारभाव लाईव्ह स्टुडिओ (16:9 & 9:16)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background-color: #050811;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: row;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 16px;
+      padding: 12px 16px;
+      overflow: hidden;
+    }
+
+    body.broadcast-mode .control-bar {
+      display: none !important;
+    }
+
+    body.broadcast-mode {
+      padding: 0;
+      gap: 0;
+      background: #000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* ==========================================================
+       UNIFIED LEFT SIDEBAR CONTROL PANEL (FOR BOTH 16:9 & 9:16)
+       ========================================================== */
+    .control-bar {
+      width: 330px;
+      max-width: 330px;
+      flex-shrink: 0;
+      height: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 16px 15px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .nav-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+      text-align: center;
+      width: 100%;
+    }
+
+    .btn:hover { background: #334155; }
+    .btn-green { background: #059669; border-color: #10b981; }
+    .btn-green:hover { background: #047857; }
+    .btn-blue { background: #1d4ed8; border-color: #3b82f6; }
+    .btn-blue:hover { background: #1e40af; }
+    .btn-pink { background: #be185d; border-color: #ec4899; }
+    .btn-pink:hover { background: #9d174d; }
+
+    .dropdown-label {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-top: 3px;
+    }
+
+    select.ctrl-select {
+      background: #020617;
+      color: #fff;
+      border: 1px solid #475569;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      outline: none;
+      width: 100%;
+    }
+
+    select.ctrl-select.layout-select {
+      border-color: #f59e0b;
+      color: #fde047;
+    }
+
+    .status-text {
+      margin-top: auto;
+      padding: 10px 12px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #fde047;
+      font-weight: 800;
+      line-height: 1.45;
+    }
+    .status-text.loaded { color: #34d399; }
+
+    /* ==========================================================
+       RIGHT STAGE VIEWPORT (AUTO-SCALES BOTH 16:9 & 9:16)
+       ========================================================== */
+    .stage-viewport {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body.broadcast-mode .stage-viewport {
+      width: 100vw;
+      height: 100vh;
+    }
+
+    /* ==========================================================
+       16:9 TV NEWS STUDIO STAGE (1360 x 765 BASE, AUTO-SCALED)
+       ========================================================== */
+    .tv-stage {
+      width: 1360px;
+      height: 765px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      background: radial-gradient(circle at 75% 40%, #2a113d 0%, #141936 55%, #090d1f 100%);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 2px solid #334155;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.85);
+    }
+
+    body.broadcast-mode .tv-stage {
+      border: none;
+    }
+
+    /* TOP BLUE & GOLD HEADER BAR */
+    .tv-top-bar {
+      height: 76px;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #0b1c3d 0%, #163d7a 45%, #0e2954 100%);
+      border-bottom: 3px solid #f59e0b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 18px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Brand Logo: Marathi Update */
+    .channel-logo-box {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+      padding: 0 22px;
+      border-right: 3px solid #facc15;
+      flex-shrink: 0;
+      z-index: 5;
+      box-shadow: 4px 0 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-marathi-update {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffffff;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .brand-marathi-update span {
+      color: #fde047;
+    }
+
+    /* Continuously Running Top Headline */
+    .top-marquee-wrapper {
+      flex: 1;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      margin: 0 14px;
+    }
+
+    .top-marquee-track {
+      display: flex;
+      width: max-content;
+      animation: continuousScroll 180s linear infinite;
+    }
+
+    .top-marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    .top-headline-text {
+      color: #ffffff;
+      font-size: 29px;
+      font-weight: 900;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+      white-space: nowrap;
+      padding-right: 70px;
+    }
+
+    .top-datetime {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 7px 14px;
+      border-radius: 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      z-index: 5;
+    }
+
+    /* MIDDLE SPLIT AREA (16:9) */
+    .tv-main-area {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 45% 55%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Studio Panel with Hollow Photo/Video Frame */
+    .studio-left {
+      position: relative;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #090d16 100%);
+      border-right: 3px solid rgba(251, 191, 36, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 20px;
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 26px;
+      left: 30px;
+      background: linear-gradient(90deg, #dc2626, #b91c1c);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.55);
+      z-index: 20;
+    }
+
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: #fff;
+      border-radius: 50%;
+      animation: blink 1.2s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.2; }
+    }
+
+    /* Hollow Media Box for Photo / Video Upload */
+    .hollow-media-box {
+      width: 100%;
+      height: 100%;
+      background: rgba(5, 8, 17, 0.55);
+      border: 2.5px dashed rgba(251, 191, 36, 0.55);
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.75);
+      transition: 0.2s;
+    }
+
+    .hollow-media-box.has-media {
+      border-style: solid;
+      border-color: #fbbf24;
+      background: #000;
+    }
+
+    .media-upload-prompt {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+      padding: 20px;
+      cursor: pointer;
+      z-index: 10;
+    }
+
+    .hollow-media-box.has-media .media-upload-prompt {
+      display: none;
+    }
+
+    .upload-circle-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.14);
+      border: 2px solid #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: #fde047;
+    }
+
+    .upload-prompt-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: #f8fafc;
+    }
+
+    .upload-prompt-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+
+    .uploaded-media-el {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .change-media-btn {
+      position: absolute;
+      bottom: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde047;
+      border: 1px solid #fbbf24;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      z-index: 20;
+    }
+
+    .hollow-media-box.has-media:hover .change-media-btn {
+      display: inline-block;
+    }
+
+    body.broadcast-mode .change-media-btn {
+      display: none !important;
+    }
+
+    /* Right Purple & White Data Card */
+    .studio-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 22px;
+      position: relative;
+    }
+
+    .data-card {
+      width: 100%;
+      height: 100%;
+      background: #f8fafc;
+      border-radius: 18px;
+      border: 3px solid #fbbf24;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.75);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .purple-header {
+      position: relative;
+      width: 112%;
+      margin-left: -6%;
+      background: linear-gradient(180deg, #351c4d 0%, #4b286b 65%, #5b327d 100%);
+      padding: 12px 36px 20px;
+      text-align: center;
+      border-bottom-left-radius: 50% 28px;
+      border-bottom-right-radius: 50% 28px;
+      box-shadow: 0 5px 0 #f59e0b;
+      z-index: 2;
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      color: #ffffff;
+      font-size: 35px;
+      font-weight: 900;
+      line-height: 1.15;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .header-sub {
+      color: #fde047;
+      font-size: 19px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    .slide-number-badge {
+      position: absolute;
+      top: 0;
+      right: 16px;
+      width: 58px;
+      height: 68px;
+      background: linear-gradient(180deg, #e11d48 0%, #9f1239 100%);
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: -3px 4px 10px rgba(0, 0, 0, 0.4);
+      z-index: 10;
+      border-bottom-left-radius: 8px;
+      border-bottom-right-radius: 8px;
+    }
+
+    .slide-num-val { font-size: 28px; font-weight: 900; line-height: 1; }
+    .slide-num-tag { font-size: 13px; font-weight: 800; margin-top: 2px; }
+
+    .details-body {
+      flex: 1;
+      padding: 8px 26px 10px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-evenly;
+      background: radial-gradient(circle at center, #ffffff 45%, #f1f5f9 100%);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 34px;
+      font-weight: 900;
+      color: #090d16;
+      line-height: 1.18;
+    }
+
+    .triangle-bullet {
+      width: 0;
+      height: 0;
+      border-top: 12px solid transparent;
+      border-bottom: 12px solid transparent;
+      border-left: 22px solid #be185d;
+      flex-shrink: 0;
+    }
+
+    .row-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================
+       CONTINUOUS BREAKING NEWS FOOTER (BOLD RED TEXT)
+       ========================================================== */
+    .breaking-footer {
+      width: 100%;
+      flex-shrink: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .breaking-main-row {
+      height: 54px;
+      background: #ffffff;
+      border-top: 3px solid #dc2626;
+      border-bottom: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .breaking-tag {
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #090d16;
+      font-size: 24px;
+      font-weight: 900;
+      padding: 0 26px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      clip-path: polygon(0 0, 92% 0, 100% 100%, 0% 100%);
+      z-index: 5;
+      box-shadow: 4px 0 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .marquee-wrapper {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: continuousScroll 200s linear infinite;
+    }
+
+    .marquee-track:hover { animation-play-state: paused; }
+
+    .breaking-red-text {
+      color: #dc2626;
+      font-size: 27px;
+      font-weight: 900;
+      white-space: nowrap;
+      padding-right: 60px;
+    }
+
+    @keyframes continuousScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .sub-ticker-row {
+      height: 34px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .sub-ticker-label {
+      background: #0f2954;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      padding: 0 16px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      z-index: 5;
+    }
+
+    .sub-ticker-track {
+      display: flex;
+      width: max-content;
+      animation: continuousScroll 220s linear infinite;
+    }
+
+    .sub-ticker-text {
+      color: #0f172a;
+      font-size: 17px;
+      font-weight: 800;
+      white-space: nowrap;
+      padding-right: 50px;
+    }
+
+    /* Slide Navigation Arrows */
+    .nav-arrow {
+      position: absolute;
+      bottom: 10px;
+      background: rgba(53, 28, 77, 0.88);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 36px;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0.45;
+      transition: 0.2s;
+      z-index: 15;
+    }
+    .nav-arrow:hover { opacity: 1; background: #e11d48; }
+    .nav-prev { left: 12px; }
+    .nav-next { right: 12px; }
+
+    /* ==========================================================
+       9:16 PORTRAIT MODE (INSTAGRAM REELS / YOUTUBE SHORTS)
+       Native 1080 x 1920 Vertical Broadcast Architecture
+       ========================================================== */
+    .tv-stage.ratio-9-16 {
+      width: 1080px;
+      height: 1920px;
+      background: radial-gradient(circle at 50% 35%, #2a113d 0%, #141936 55%, #090d1f 100%);
+      border: 4px solid #fbbf24;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    body.broadcast-mode .tv-stage.ratio-9-16 {
+      border: none;
+    }
+
+    /* 1. Top Branding + Headline Zone in 9:16 */
+    .tv-stage.ratio-9-16 .tv-top-bar {
+      height: auto;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 0;
+      border-bottom: 5px solid #f59e0b;
+      background: linear-gradient(180deg, #0b1c3d 0%, #163d7a 100%);
+    }
+
+    .tv-stage.ratio-9-16 .channel-logo-box {
+      height: 96px;
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 34px;
+      border-right: none;
+      border-bottom: 4px solid #facc15;
+    }
+
+    .tv-stage.ratio-9-16 .brand-marathi-update {
+      font-size: 42px;
+      letter-spacing: 0.8px;
+    }
+
+    .tv-stage.ratio-9-16 .top-datetime {
+      position: absolute;
+      top: 20px;
+      right: 32px;
+      font-size: 24px;
+      padding: 10px 20px;
+      border-radius: 12px;
+      border-width: 2px;
+      background: rgba(2, 6, 23, 0.85);
+    }
+
+    .tv-stage.ratio-9-16 .top-marquee-wrapper {
+      height: 76px;
+      margin: 0;
+      padding: 0 24px;
+      background: rgba(9, 18, 42, 0.85);
+    }
+
+    .tv-stage.ratio-9-16 .top-headline-text {
+      font-size: 38px;
+      padding-right: 90px;
+    }
+
+    /* 2. Middle Vertical Stack (Media Box Upper + Market Card Lower) */
+    .tv-stage.ratio-9-16 .tv-main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 24px 32px;
+      gap: 24px;
+      overflow: hidden;
+    }
+
+    .tv-stage.ratio-9-16 .studio-left {
+      width: 100%;
+      height: 575px;
+      flex-shrink: 0;
+      border-right: none;
+      border: 3px solid rgba(251, 191, 36, 0.7);
+      border-radius: 26px;
+      padding: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .tv-stage.ratio-9-16 .live-badge {
+      top: 28px;
+      left: 30px;
+      font-size: 24px;
+      padding: 8px 20px;
+      border-radius: 10px;
+      gap: 10px;
+    }
+
+    .tv-stage.ratio-9-16 .live-dot {
+      width: 14px;
+      height: 14px;
+    }
+
+    .tv-stage.ratio-9-16 .hollow-media-box {
+      border-radius: 20px;
+      border-width: 3px;
+    }
+
+    .tv-stage.ratio-9-16 .upload-circle-icon {
+      width: 100px;
+      height: 100px;
+      font-size: 44px;
+    }
+
+    .tv-stage.ratio-9-16 .upload-prompt-title {
+      font-size: 32px;
+    }
+
+    .tv-stage.ratio-9-16 .upload-prompt-sub {
+      font-size: 21px;
+    }
+
+    .tv-stage.ratio-9-16 .change-media-btn {
+      font-size: 20px;
+      padding: 10px 20px;
+      bottom: 20px;
+      right: 20px;
+      border-radius: 12px;
+    }
+
+    .tv-stage.ratio-9-16 .studio-right {
+      width: 100%;
+      flex: 1;
+      padding: 0;
+      min-height: 0;
+    }
+
+    .tv-stage.ratio-9-16 .data-card {
+      border-radius: 28px;
+      border-width: 4px;
+    }
+
+    .tv-stage.ratio-9-16 .purple-header {
+      padding: 24px 96px 34px;
+      border-bottom-left-radius: 50% 42px;
+      border-bottom-right-radius: 50% 42px;
+      box-shadow: 0 7px 0 #f59e0b;
+    }
+
+    .tv-stage.ratio-9-16 .header-title {
+      font-size: 54px;
+      line-height: 1.15;
+    }
+
+    .tv-stage.ratio-9-16 .header-sub {
+      font-size: 30px;
+      margin-top: 8px;
+    }
+
+    .tv-stage.ratio-9-16 .slide-number-badge {
+      right: 24px;
+      width: 86px;
+      height: 102px;
+      border-bottom-left-radius: 14px;
+      border-bottom-right-radius: 14px;
+    }
+
+    .tv-stage.ratio-9-16 .slide-num-val {
+      font-size: 42px;
+    }
+
+    .tv-stage.ratio-9-16 .slide-num-tag {
+      font-size: 19px;
+      margin-top: 4px;
+    }
+
+    .tv-stage.ratio-9-16 .details-body {
+      padding: 18px 42px 24px 46px;
+      justify-content: space-evenly;
+    }
+
+    .tv-stage.ratio-9-16 .detail-row {
+      font-size: 46px;
+      gap: 20px;
+      line-height: 1.22;
+    }
+
+    .tv-stage.ratio-9-16 .triangle-bullet {
+      border-top: 16px solid transparent;
+      border-bottom: 16px solid transparent;
+      border-left: 28px solid #be185d;
+    }
+
+    .tv-stage.ratio-9-16 .nav-arrow {
+      width: 64px;
+      height: 58px;
+      font-size: 28px;
+      bottom: 18px;
+      border-radius: 12px;
+    }
+    .tv-stage.ratio-9-16 .nav-prev { left: 22px; }
+    .tv-stage.ratio-9-16 .nav-next { right: 22px; }
+
+    /* 3. Bottom Breaking News & Secondary Ticker in 9:16 */
+    .tv-stage.ratio-9-16 .breaking-main-row {
+      height: 86px;
+      border-top: 5px solid #dc2626;
+      border-bottom: 3px solid #cbd5e1;
+    }
+
+    .tv-stage.ratio-9-16 .breaking-tag {
+      font-size: 34px;
+      padding: 0 34px;
+    }
+
+    .tv-stage.ratio-9-16 .breaking-red-text {
+      font-size: 38px;
+      padding-right: 80px;
+    }
+
+    .tv-stage.ratio-9-16 .sub-ticker-row {
+      height: 56px;
+    }
+
+    .tv-stage.ratio-9-16 .sub-ticker-label {
+      font-size: 24px;
+      padding: 0 24px;
+    }
+
+    .tv-stage.ratio-9-16 .sub-ticker-text {
+      font-size: 26px;
+      padding-right: 70px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Unified Left Sidebar Control Panel (Used for BOTH 16:9 and 9:16) -->
+  <div class="control-bar" id="controlBar">
+    <div class="controls-group">
+      <label class="btn btn-green" for="excelInput">📂 webtable_data.xlsx निवडा</label>
+      <input type="file" id="excelInput" accept=".xlsx" style="display:none" />
+
+      <button class="btn btn-blue" onclick="connectProjectFolder()" title="एकदा फोल्डर निवडल्यास Excel बदलल्यावर आपोआप अपडेट होईल">
+        🔄 Auto-Sync Folder
+      </button>
+
+      <span class="dropdown-label">Layout Ratio (Aspect Ratio):</span>
+      <select id="layoutRatioSelect" class="ctrl-select layout-select" onchange="onLayoutRatioChange()">
+        <option value="16:9">16:9 – Landscape (YouTube / TV News)</option>
+        <option value="9:16">9:16 – Portrait (Instagram Reels / YouTube Shorts)</option>
+      </select>
+
+      <span class="dropdown-label">पीक (Subsheet):</span>
+      <select id="cropSelect" class="ctrl-select" onchange="onCropChange()">
+        <option value="">-- पीक निवडा --</option>
+      </select>
+
+      <span class="dropdown-label">तारीख (Date):</span>
+      <select id="dateSelect" class="ctrl-select" onchange="onDateChange()">
+        <option value="">-- तारीख --</option>
+      </select>
+
+      <span class="dropdown-label">बाजार समिती:</span>
+      <select id="marketSelect" class="ctrl-select" onchange="onMarketJump()">
+        <option value="">-- बाजार --</option>
+      </select>
+    </div>
+
+    <div class="controls-group">
+      <div class="nav-btn-row">
+        <button class="btn" onclick="prevSlide()">⬅️ मागील</button>
+        <button class="btn" onclick="nextSlide()">पुढील ➡️</button>
+      </div>
+      <button class="btn btn-pink" onclick="toggleBroadcast()">🎥 Full Screen (B)</button>
+    </div>
+
+    <div id="statusMsg" class="status-text">👉 वरून webtable_data.xlsx किंवा Auto-Sync Folder निवडा</div>
+  </div>
+
+  <!-- Right Broadcast Stage Viewport -->
+  <div class="stage-viewport" id="stageViewport">
+    <!-- TV News Broadcast Stage (Switches dynamically between 16:9 and 9:16) -->
+    <div class="tv-stage ratio-16-9" id="tvStage">
+
+      <!-- Top Blue & Gold News Banner -->
+      <header class="tv-top-bar">
+        <div class="channel-logo-box">
+          <div class="brand-marathi-update">Marathi <span>Update</span></div>
+        </div>
+
+        <div class="top-marquee-wrapper">
+          <div class="top-marquee-track" id="topHeadlineTrack">
+            <span class="top-headline-text">बाजारभाव विशेष बुलेटिन | कृषी उत्पन्न बाजार समिती</span>
+            <span class="top-headline-text">बाजारभाव विशेष बुलेटिन | कृषी उत्पन्न बाजार समिती</span>
+          </div>
+        </div>
+
+        <div class="top-datetime" id="liveClock">--</div>
+      </header>
+
+      <!-- Middle Split / Vertical Stack Area -->
+      <main class="tv-main-area">
+        <!-- Studio Hollow Box for Photo or Video Upload -->
+        <section class="studio-left">
+          <div class="live-badge"><span class="live-dot"></span> LIVE</div>
+
+          <div class="hollow-media-box" id="hollowMediaBox">
+            <input type="file" id="mediaInput" accept="image/*,video/*" style="display:none" />
+
+            <label for="mediaInput" class="media-upload-prompt">
+              <div class="upload-circle-icon">🖼️ / 🎥</div>
+              <div class="upload-prompt-title">फोटो किंवा व्हिडिओ अपलोड करा</div>
+              <div class="upload-prompt-sub">संगणकावरून Image (JPG, PNG) किंवा Video (MP4) निवडा</div>
+            </label>
+
+            <img id="previewImage" class="uploaded-media-el" alt="Studio Media" />
+            <video id="previewVideo" class="uploaded-media-el" autoplay loop muted playsinline></video>
+
+            <label for="mediaInput" class="change-media-btn">🔄 फोटो / व्हिडिओ बदला</label>
+          </div>
+        </section>
+
+        <!-- Purple & White Market Information Card -->
+        <section class="studio-right">
+          <div class="data-card">
+            <div class="slide-number-badge">
+              <span class="slide-num-val" id="slideNum">1</span>
+              <span class="slide-num-tag">विशेष</span>
+            </div>
+
+            <div class="purple-header">
+              <div class="header-title" id="cardCropTitle">पीक बाजारभाव</div>
+              <div class="header-sub" id="cardSubTitle">बाजार समिती, तारीख: --</div>
+            </div>
+
+            <div class="details-body">
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowMarket">बाजार समिती: --</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowVariety">जात/प्रत: ---</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowUnit">परिमाण: क्विंटल</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowArrival">आवक: --</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowMin">कमीत कमी दर: ₹--</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowMax">जास्तीत जास्त दर: ₹--</span>
+              </div>
+              <div class="detail-row">
+                <span class="triangle-bullet"></span>
+                <span class="row-text" id="rowAvg">सर्वसाधारण दर: ₹--</span>
+              </div>
+            </div>
+
+            <button class="nav-arrow nav-prev" onclick="prevSlide()" title="मागील">◀</button>
+            <button class="nav-arrow nav-next" onclick="nextSlide()" title="पुढील">▶</button>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Continuous Breaking News Ticker (BOLD RED TEXT) -->
+      <footer class="breaking-footer">
+        <div class="breaking-main-row">
+          <div class="breaking-tag">ब्रेकिंग न्यूज</div>
+          <div class="marquee-wrapper">
+            <div class="marquee-track" id="breakingMarquee">
+              <span class="breaking-red-text">कृपया webtable_data.xlsx निवडा — सर्व पिकांचे ताजे बाजारभाव येथे ब्रेकिंग न्यूजमध्ये दिसतील...</span>
+              <span class="breaking-red-text">कृपया webtable_data.xlsx निवडा — सर्व पिकांचे ताजे बाजारभाव येथे ब्रेकिंग न्यूजमध्ये दिसतील...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-ticker-row">
+          <div class="sub-ticker-label" id="subTickerLabel">बाजारभाव अपडेट:</div>
+          <div class="marquee-wrapper">
+            <div class="sub-ticker-track" id="subMarquee">
+              <span class="sub-ticker-text">निवडलेल्या पिकाच्या सर्व बाजार समित्यांचे सविस्तर दर...</span>
+              <span class="sub-ticker-text">निवडलेल्या पिकाच्या सर्व बाजार समित्यांचे सविस्तर दर...</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+    </div>
+  </div>
+
+  <script>
+    let multiCropData = {};
+    let selectedCrop = "";
+    let selectedDate = "";
+    let filteredRows = [];
+    let currentIndex = 0;
+    let folderHandle = null;
+    let lastFileModified = 0;
+    let currentRatio = "16:9";
+
+    // =========================================================================
+    // LAYOUT RATIO SWITCHER & UNIFIED RESPONSIVE STAGE SCALING (16:9 & 9:16)
+    // =========================================================================
+    function onLayoutRatioChange() {
+      const sel = document.getElementById("layoutRatioSelect");
+      currentRatio = sel.value;
+      const stage = document.getElementById("tvStage");
+
+      if (currentRatio === "9:16") {
+        stage.classList.remove("ratio-16-9");
+        stage.classList.add("ratio-9-16");
+        document.title = "Marathi Update - बाजारभाव लाईव्ह स्टुडिओ (9:16 Reels)";
+      } else {
+        stage.classList.remove("ratio-9-16");
+        stage.classList.add("ratio-16-9");
+        document.title = "Marathi Update - बाजारभाव लाईव्ह स्टुडिओ (16:9)";
+      }
+
+      applyResponsiveStageScale();
+      if (filteredRows.length > 0) {
+        updateContinuousTickers();
+      }
+    }
+
+    function applyResponsiveStageScale() {
+      const stage = document.getElementById("tvStage");
+      const viewport = document.getElementById("stageViewport");
+
+      const targetW = currentRatio === "9:16" ? 1080 : 1360;
+      const targetH = currentRatio === "9:16" ? 1920 : 765;
+
+      const availW = Math.max(240, viewport.clientWidth);
+      const availH = Math.max(240, viewport.clientHeight);
+
+      const scale = Math.min(availW / targetW, availH / targetH);
+      stage.style.transform = `scale(${scale})`;
+    }
+
+    window.addEventListener("resize", applyResponsiveStageScale);
+    window.addEventListener("DOMContentLoaded", applyResponsiveStageScale);
+
+    // Hollow Box Photo/Video Upload Handler
+    document.getElementById("mediaInput").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const url = URL.createObjectURL(file);
+      const box = document.getElementById("hollowMediaBox");
+      const imgEl = document.getElementById("previewImage");
+      const vidEl = document.getElementById("previewVideo");
+
+      box.classList.add("has-media");
+
+      if (file.type.startsWith("video/")) {
+        imgEl.style.display = "none";
+        imgEl.src = "";
+        vidEl.src = url;
+        vidEl.style.display = "block";
+        vidEl.play();
+      } else {
+        vidEl.pause();
+        vidEl.style.display = "none";
+        vidEl.src = "";
+        imgEl.src = url;
+        imgEl.style.display = "block";
+      }
+    });
+
+    // Live Clock
+    function updateClock() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const yyyy = now.getFullYear();
+      const timeStr = now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+      document.getElementById("liveClock").innerText = `${dd}-${mm}-${yyyy} | ${timeStr}`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // =========================================================================
+    // ROBUST OFFLINE .XLSX PARSER (Supports Apache POI & Standard Excel XML)
+    // =========================================================================
+    async function parseXlsxOffline(arrayBuffer) {
+      const files = await unzipBuffer(arrayBuffer);
+      const decoder = new TextDecoder("utf-8");
+      const xmlParser = new DOMParser();
+
+      const getFileCaseInsensitive = (targetPath) => {
+        const cleanTarget = targetPath.replace(/^\/+/, "").toLowerCase();
+        for (const key of Object.keys(files)) {
+          if (key.replace(/^\/+/, "").toLowerCase() === cleanTarget) {
+            return files[key];
+          }
+        }
+        return null;
+      };
+
+      const sharedStrings = [];
+      const ssBytes = getFileCaseInsensitive("xl/sharedStrings.xml");
+      if (ssBytes) {
+        const ssDoc = xmlParser.parseFromString(decoder.decode(ssBytes), "application/xml");
+        const siList = ssDoc.getElementsByTagNameNS("*", "si");
+        for (let i = 0; i < siList.length; i++) {
+          let txt = "";
+          const tList = siList[i].getElementsByTagNameNS("*", "t");
+          for (let j = 0; j < tList.length; j++) {
+            txt += tList[j].textContent || "";
+          }
+          sharedStrings.push(txt);
+        }
+      }
+
+      const wbBytes = getFileCaseInsensitive("xl/workbook.xml");
+      const relsBytes = getFileCaseInsensitive("xl/_rels/workbook.xml.rels");
+      if (!wbBytes || !relsBytes) {
+        throw new Error("Invalid .xlsx structure (missing workbook.xml)");
+      }
+
+      const wbDoc = xmlParser.parseFromString(decoder.decode(wbBytes), "application/xml");
+      const relsDoc = xmlParser.parseFromString(decoder.decode(relsBytes), "application/xml");
+
+      const relMap = {};
+      const relNodes = relsDoc.getElementsByTagNameNS("*", "Relationship");
+      for (let i = 0; i < relNodes.length; i++) {
+        const id = relNodes[i].getAttribute("Id");
+        let target = (relNodes[i].getAttribute("Target") || "").replace(/^\/+/, "");
+        if (!target.toLowerCase().startsWith("xl/")) {
+          target = "xl/" + target;
+        }
+        relMap[id] = target;
+      }
+
+      const result = {};
+      const sheetNodes = wbDoc.getElementsByTagNameNS("*", "sheet");
+
+      for (let s = 0; s < sheetNodes.length; s++) {
+        const sheetNode = sheetNodes[s];
+        const sheetName = (sheetNode.getAttribute("name") || "").trim();
+        const rId = sheetNode.getAttribute("r:id") || sheetNode.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+        const sheetPath = relMap[rId] || `xl/worksheets/sheet${s + 1}.xml`;
+        const sheetBytes = getFileCaseInsensitive(sheetPath);
+        if (!sheetBytes) continue;
+
+        const sheetDoc = xmlParser.parseFromString(decoder.decode(sheetBytes), "application/xml");
+        const rowNodes = sheetDoc.getElementsByTagNameNS("*", "row");
+        const rows = [];
+
+        for (let r = 0; r < rowNodes.length; r++) {
+          const cells = [];
+          const cNodes = rowNodes[r].getElementsByTagNameNS("*", "c");
+
+          for (let c = 0; c < cNodes.length; c++) {
+            const cEl = cNodes[c];
+            const ref = cEl.getAttribute("r") || "";
+            const colLetters = ref.replace(/[0-9]/g, "");
+            const colIdx = colLetters ? colLettersToIndex(colLetters) : c;
+            const type = cEl.getAttribute("t") || "";
+
+            const vNodes = cEl.getElementsByTagNameNS("*", "v");
+            const tNodes = cEl.getElementsByTagNameNS("*", "t");
+
+            let val = "";
+            if (type === "s" && vNodes.length > 0) {
+              const ssIdx = parseInt(vNodes[0].textContent, 10);
+              val = sharedStrings[ssIdx] !== undefined ? sharedStrings[ssIdx] : "";
+            } else if ((type === "inlineStr" || type === "str") && tNodes.length > 0) {
+              for (let k = 0; k < tNodes.length; k++) {
+                val += tNodes[k].textContent || "";
+              }
+            } else if (vNodes.length > 0) {
+              val = vNodes[0].textContent || "";
+            } else if (tNodes.length > 0) {
+              val = tNodes[0].textContent || "";
+            }
+            cells[colIdx] = val;
+          }
+
+          if (cells.length < 6) continue;
+          const d = formatExcelDate(cells[0]);
+          const m = String(cells[1] || "").trim();
+
+          if (!d || !m || d.toLowerCase().includes("date") || d.includes("तारीख") || m.includes("बाजार")) {
+            continue;
+          }
+
+          const minV = cleanNum(cells[5]);
+          const maxV = cleanNum(cells[6]);
+          const avgV = cleanNum(cells[7] !== undefined && cells[7] !== "" ? cells[7] : cells[6]);
+
+          if (minV > 0 || maxV > 0 || avgV > 0) {
+            rows.push({
+              date: d,
+              market: m,
+              variety: String(cells[2] || "---").trim() || "---",
+              unit: String(cells[3] || "क्विंटल").trim() || "क्विंटल",
+              arrival: cleanNum(cells[4]),
+              min: minV,
+              max: maxV,
+              avg: avgV
+            });
+          }
+        }
+
+        if (rows.length > 0) {
+          result[sheetName] = rows;
+        }
+      }
+
+      return result;
+    }
+
+    function colLettersToIndex(letters) {
+      let idx = 0;
+      const up = letters.toUpperCase();
+      for (let i = 0; i < up.length; i++) {
+        idx = idx * 26 + (up.charCodeAt(i) - 64);
+      }
+      return Math.max(0, idx - 1);
+    }
+
+    async function unzipBuffer(buffer) {
+      const view = new DataView(buffer);
+      const bytes = new Uint8Array(buffer);
+      const files = {};
+
+      let eocdOffset = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) {
+          eocdOffset = i;
+          break;
+        }
+      }
+
+      if (eocdOffset === -1) {
+        throw new Error("ZIP End-of-Central-Directory not found");
+      }
+
+      const totalEntries = view.getUint16(eocdOffset + 10, true);
+      let cdOffset = view.getUint32(eocdOffset + 16, true);
+      const decoder = new TextDecoder("utf-8");
+
+      for (let i = 0; i < totalEntries; i++) {
+        if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
+
+        const method = view.getUint16(cdOffset + 10, true);
+        const compSize = view.getUint32(cdOffset + 20, true);
+        const nameLen = view.getUint16(cdOffset + 28, true);
+        const extraLen = view.getUint16(cdOffset + 30, true);
+        const commentLen = view.getUint16(cdOffset + 32, true);
+        const localHeaderOffset = view.getUint32(cdOffset + 42, true);
+
+        const fileName = decoder.decode(bytes.slice(cdOffset + 46, cdOffset + 46 + nameLen));
+
+        const localNameLen = view.getUint16(localHeaderOffset + 26, true);
+        const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
+        const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+        const compData = bytes.slice(dataStart, dataStart + compSize);
+
+        if (!fileName.endsWith("/") && compSize > 0) {
+          if (method === 0) {
+            files[fileName] = compData;
+          } else if (method === 8) {
+            const ds = new DecompressionStream("deflate-raw");
+            const writer = ds.writable.getWriter();
+            writer.write(compData);
+            writer.close();
+            const decompBuf = await new Response(ds.readable).arrayBuffer();
+            files[fileName] = new Uint8Array(decompBuf);
+          }
+        }
+
+        cdOffset += 46 + nameLen + extraLen + commentLen;
+      }
+
+      return files;
+    }
+
+    function formatExcelDate(val) {
+      const num = Number(val);
+      if (!isNaN(num) && num > 20000 && !String(val).includes("-")) {
+        const utcDays = Math.floor(num - 25569);
+        const dateObj = new Date(utcDays * 86400 * 1000);
+        const dd = String(dateObj.getUTCDate()).padStart(2, "0");
+        const mm = String(dateObj.getUTCMonth() + 1).padStart(2, "0");
+        const yyyy = dateObj.getUTCFullYear();
+        return `${dd}-${mm}-${yyyy}`;
+      }
+      return String(val || "").trim();
+    }
+
+    function cleanNum(val) {
+      if (typeof val === "number") return val;
+      return parseFloat(String(val || "0").replace(/[^0-9.-]/g, "")) || 0;
+    }
+
+    function applyLoadedData(parsed, label, preserveSelection = false) {
+      const crops = Object.keys(parsed);
+      const statusEl = document.getElementById("statusMsg");
+
+      if (crops.length > 0) {
+        multiCropData = parsed;
+        if (!preserveSelection || !multiCropData[selectedCrop]) {
+          selectedCrop = crops[0];
+        }
+        statusEl.className = "status-text loaded";
+        statusEl.innerText = `✅ ${label} लोड झाले (${crops.length} पिके: ${crops.join(", ")})`;
+        populateCropDropdown(preserveSelection);
+      } else {
+        statusEl.className = "status-text";
+        statusEl.innerText = "⚠️ Excel शीटमध्ये डेटा सापडला नाही.";
+      }
+    }
+
+    document.getElementById("excelInput").addEventListener("change", async function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const buf = await file.arrayBuffer();
+        const parsed = await parseXlsxOffline(buf);
+        applyLoadedData(parsed, file.name, false);
+      } catch (err) {
+        document.getElementById("statusMsg").innerText = "❌ फाईल वाचताना त्रुटी: " + err.message;
+      }
+    });
+
+    async function connectProjectFolder() {
+      try {
+        if (!window.showDirectoryPicker) {
+          alert("कृपया हिरव्या बटणाने webtable_data.xlsx निवडा.");
+          return;
+        }
+        folderHandle = await window.showDirectoryPicker();
+        await pollFolderExcel(false);
+        setInterval(() => pollFolderExcel(true), 5000);
+      } catch (e) {
+        console.log("Folder cancelled", e);
+      }
+    }
+
+    async function pollFolderExcel(isRefresh) {
+      if (!folderHandle) return;
+      try {
+        const fileHandle = await folderHandle.getFileHandle("webtable_data.xlsx");
+        const file = await fileHandle.getFile();
+        if (isRefresh && file.lastModified === lastFileModified) return;
+        lastFileModified = file.lastModified;
+        const buf = await file.arrayBuffer();
+        const parsed = await parseXlsxOffline(buf);
+        applyLoadedData(parsed, "Auto-Sync: webtable_data.xlsx", isRefresh);
+      } catch (e) {
+        document.getElementById("statusMsg").innerText = "⚠️ फोल्डरमध्ये webtable_data.xlsx सापडली नाही.";
+      }
+    }
+
+    async function tryHttpAutoLoad() {
+      if (window.location.protocol === "file:") return;
+      try {
+        const res = await fetch("./webtable_data.xlsx?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const buf = await res.arrayBuffer();
+        const parsed = await parseXlsxOffline(buf);
+        applyLoadedData(parsed, "webtable_data.xlsx", false);
+      } catch (_) {}
+    }
+
+    function populateCropDropdown(preserveSelection = false) {
+      const crops = Object.keys(multiCropData);
+      const cropSel = document.getElementById("cropSelect");
+      cropSel.innerHTML = crops.map(c =>
+        `<option value="${c}" ${c === selectedCrop ? "selected" : ""}>${c}</option>`
+      ).join("");
+      onCropChange(preserveSelection);
+    }
+
+    function onCropChange(preserveSelection = false) {
+      selectedCrop = document.getElementById("cropSelect").value;
+      const rows = multiCropData[selectedCrop] || [];
+      const uniqueDates = [...new Set(rows.map(r => r.date))];
+      const dateSel = document.getElementById("dateSelect");
+
+      dateSel.innerHTML = uniqueDates.map(d => `<option value="${d}">${d}</option>`).join("");
+      if (!preserveSelection || !uniqueDates.includes(selectedDate)) {
+        selectedDate = uniqueDates[0] || "";
+      }
+      dateSel.value = selectedDate;
+      onDateChange(preserveSelection);
+    }
+
+    function onDateChange(preserveSelection = false) {
+      selectedDate = document.getElementById("dateSelect").value;
+      filteredRows = (multiCropData[selectedCrop] || []).filter(r => r.date === selectedDate);
+      if (!preserveSelection || currentIndex >= filteredRows.length) {
+        currentIndex = 0;
+      }
+
+      const marketSel = document.getElementById("marketSelect");
+      marketSel.innerHTML = filteredRows.map((r, idx) =>
+        `<option value="${idx}" ${idx === currentIndex ? "selected" : ""}>${idx + 1}. ${r.market} (${r.variety})</option>`
+      ).join("");
+
+      updateContinuousTickers();
+      renderSlide();
+    }
+
+    function onMarketJump() {
+      currentIndex = parseInt(document.getElementById("marketSelect").value, 10) || 0;
+      renderSlide();
+    }
+
+    function prevSlide() {
+      if (!filteredRows.length) return;
+      currentIndex = (currentIndex - 1 + filteredRows.length) % filteredRows.length;
+      document.getElementById("marketSelect").value = currentIndex;
+      renderSlide();
+    }
+
+    function nextSlide() {
+      if (!filteredRows.length) return;
+      currentIndex = (currentIndex + 1) % filteredRows.length;
+      document.getElementById("marketSelect").value = currentIndex;
+      renderSlide();
+    }
+
+    function setConstantSlowSpeed(trackEl, pxPerSecond) {
+      requestAnimationFrame(() => {
+        const halfWidth = trackEl.scrollWidth / 2;
+        if (halfWidth > 0) {
+          const durationSec = Math.max(40, Math.round(halfWidth / pxPerSecond));
+          trackEl.style.animationDuration = `${durationSec}s`;
+        }
+      });
+    }
+
+    function updateContinuousTickers() {
+      if (!filteredRows.length) return;
+
+      const topTrack = document.getElementById("topHeadlineTrack");
+      const topItems = filteredRows.map(r =>
+        `${selectedCrop} बाजारभाव विशेष बुलेटिन | ${r.market} कृषी उत्पन्न बाजार समिती`
+      ).join("   ★   ");
+
+      topTrack.innerHTML = `
+        <span class="top-headline-text">${topItems}   ★   </span>
+        <span class="top-headline-text">${topItems}   ★   </span>
+      `;
+      setConstantSlowSpeed(topTrack, 42);
+
+      const breakingTrack = document.getElementById("breakingMarquee");
+      const headlines = filteredRows.map(r =>
+        `${r.market}मध्ये ${selectedCrop}ला ₹${r.max.toLocaleString('en-IN')} कमाल दर! आज ${r.arrival.toLocaleString('en-IN')} ${r.unit} ${selectedCrop}ची आवक`
+      ).join("   🔴   ");
+
+      breakingTrack.innerHTML = `
+        <span class="breaking-red-text">${headlines}   🔴   </span>
+        <span class="breaking-red-text">${headlines}   🔴   </span>
+      `;
+      setConstantSlowSpeed(breakingTrack, 40);
+
+      const subTrack = document.getElementById("subMarquee");
+      document.getElementById("subTickerLabel").innerText = `${selectedCrop} बाजारभाव:`;
+      const subDetails = filteredRows.map(r =>
+        `${r.market} बाजार समितीत ${r.variety} ${selectedCrop}ला कमाल ₹${r.max.toLocaleString('en-IN')} तर सर्वसाधारण दर ₹${r.avg.toLocaleString('en-IN')} प्रति ${r.unit}`
+      ).join("   ★   ");
+
+      subTrack.innerHTML = `
+        <span class="sub-ticker-text">${subDetails}   ★   </span>
+        <span class="sub-ticker-text">${subDetails}   ★   </span>
+      `;
+      setConstantSlowSpeed(subTrack, 38);
+    }
+
+    function renderSlide() {
+      if (!filteredRows.length) return;
+      const item = filteredRows[currentIndex];
+
+      document.getElementById("slideNum").innerText = currentIndex + 1;
+      document.getElementById("cardCropTitle").innerText = `${selectedCrop} बाजारभाव`;
+      document.getElementById("cardSubTitle").innerText = `${item.market}, तारीख: ${item.date}`;
+
+      document.getElementById("rowMarket").innerText = `बाजार समिती: ${item.market}`;
+      document.getElementById("rowVariety").innerText = `जात/प्रत: ${item.variety}`;
+      document.getElementById("rowUnit").innerText = `परिमाण: ${item.unit}`;
+      document.getElementById("rowArrival").innerText = `आवक: ${item.arrival.toLocaleString('en-IN')}`;
+      document.getElementById("rowMin").innerText = `कमीत कमी दर: ₹${item.min.toLocaleString('en-IN')}`;
+      document.getElementById("rowMax").innerText = `जास्तीत जास्त दर: ₹${item.max.toLocaleString('en-IN')}`;
+      document.getElementById("rowAvg").innerText = `सर्वसाधारण दर: ₹${item.avg.toLocaleString('en-IN')}`;
+    }
+
+    function toggleBroadcast() {
+      document.body.classList.toggle("broadcast-mode");
+      applyResponsiveStageScale();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement.tagName === "SELECT") return;
+      if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); nextSlide(); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); prevSlide(); }
+      if (e.key.toLowerCase() === "b") toggleBroadcast();
+      if (e.key === "Escape") {
+        document.body.classList.remove("broadcast-mode");
+        applyResponsiveStageScale();
+      }
+    });
+
+    applyResponsiveStageScale();
+    tryHttpAutoLoad();
+  </script>
+</body>
+</html>
